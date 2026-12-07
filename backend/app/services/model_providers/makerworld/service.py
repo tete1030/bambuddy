@@ -527,7 +527,7 @@ class MakerWorldService(ProviderService):
     async def get_instance_download(self, instance_id: int) -> dict[str, Any]:
         """Fetch the signed 3MF download URL for a MakerWorld instance.
 
-        Hits ``api.bambulab.com/v1/design-service/instance/{instanceId}/f3mf
+        Queries the regional API at ``/v1/design-service/instance/{instanceId}/f3mf
         ?type=download`` with the stored Bambu Cloud bearer; anonymously it
         answers with an error. Returns ``{"name": "<file>.3mf", "url":
         "https://makerworld.bblmw.com/...", "highCompression": ...}``

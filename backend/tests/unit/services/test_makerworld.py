@@ -119,6 +119,13 @@ class TestChinaProvider:
         assert design_call.args[0] == "https://api.bambulab.cn/v1/design-service/design/2587619"
         assert design_call.kwargs["headers"]["Referer"] == "https://makerworld.com.cn/"
 
+        await service.get_instance_download(2978680)
+        instance_call = service._client.get.await_args
+        assert instance_call.args[0] == "https://api.bambulab.cn/v1/design-service/instance/2978680/f3mf"
+        assert instance_call.kwargs["params"] == {"type": "download"}
+        assert instance_call.kwargs["headers"]["Authorization"] == "Bearer test-token"
+        assert instance_call.kwargs["headers"]["Referer"] == "https://makerworld.com.cn/"
+
         await service.get_profile_download(151216040, "CN91056c50e00657")
         profile_call = service._client.get.await_args
         assert profile_call.args[0] == "https://api.bambulab.cn/v1/iot-service/api/user/profile/151216040"
@@ -176,15 +183,17 @@ class TestChinaProvider:
             await service.resolve(ProviderResourceRef(source_type="makerworld_cn", external_id="2587619", sub_id="999"))
 
     @pytest.mark.asyncio
-    async def test_download_uses_cn_model_and_canonical_instance(self, service):
+    async def test_download_prefers_cn_instance_and_preserves_both_ids(self, service):
         service.get_design = AsyncMock(return_value={"modelId": "CN91056c50e00657"})
         service.get_design_instances = AsyncMock(return_value={"hits": [{"id": 2978680, "profileId": 151216040}]})
-        service.get_profile_download = AsyncMock(
-            return_value={"url": "https://model-file.bambulab.cn/f.3mf?sig=test", "name": "sample.3mf"}
-        )
+        signed_url = "https://makerworld.bblmw.cn/f.3mf?sig=test"
+        service.get_instance_download = AsyncMock(return_value={"url": signed_url, "name": "sample.3mf"})
+        service.get_profile_download = AsyncMock(return_value={"url": ""})
         ref = ProviderResourceRef(source_type="makerworld_cn", external_id="2587619", sub_id="151216040")
         info = await service.get_download(ref)
-        service.get_profile_download.assert_awaited_once_with(151216040, "CN91056c50e00657")
+        service.get_instance_download.assert_awaited_once_with(2978680)
+        service.get_profile_download.assert_not_awaited()
+        assert info.url == signed_url
         assert info.profile_id == 151216040
         assert info.ref.sub_id == "2978680"
 

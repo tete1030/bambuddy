@@ -3,7 +3,7 @@ name: Publish MakerWorld CN image
 on:
   push:
     branches:
-      - feature/makerworld-cn-import
+      - feature/makerworld-cn-v1.3.2
   workflow_dispatch:
 
 permissions:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'tete1030/bambuddy' && github.ref == 'refs/heads/feature/makerworld-cn-import'
+    if: github.repository == 'tete1030/bambuddy' && github.ref == 'refs/heads/feature/makerworld-cn-v1.3.2'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -24,9 +24,9 @@ jobs:
       # The Dockerfile copies .git/HEAD so SpoolBuddy can detect this branch.
       - name: Restore branch metadata at the triggering commit
         run: |
-          git checkout -B feature/makerworld-cn-import "$GITHUB_SHA"
+          git checkout -B feature/makerworld-cn-v1.3.2 "$GITHUB_SHA"
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git symbolic-ref --short HEAD)" = feature/makerworld-cn-import
+          test "$(git symbolic-ref --short HEAD)" = feature/makerworld-cn-v1.3.2
 
       - uses: docker/setup-buildx-action@v4
 
